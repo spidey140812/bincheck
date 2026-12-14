@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BinCheck</title>
+<style>
+  :root { --bg:#f3f5ef; --card:#fff; --ink:#172018; --soft:#5d6a5f; --line:#dde3d8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui, sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:2.2rem; margin:0; letter-spacing:-.03em; }
+  h2 { font-size:1.1rem; margin:0 0 10px; }
+  p { margin:6px 0; } .soft { color:var(--soft); font-size:.9rem; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:16px; }
+  .btn { display:block; width:100%; padding:16px; border:0; border-radius:14px; background:var(--ink); color:#fff; font:inherit; font-weight:600; text-align:center; cursor:pointer; }
+  input[type=file] { position:absolute; opacity:0; width:1px; height:1px; }
+  input[type=file]:focus-visible + .btn { outline:3px solid #f9a825; }
+  #preview { width:100%; max-height:320px; object-fit:contain; border-radius:14px; margin-top:12px; }
+  #result { border-radius:14px; padding:16px; margin-top:12px; color:#fff; }
+  #result strong { display:block; font-size:1.6rem; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  select, input[type=number] { display:block; width:100%; padding:11px; border:1px solid var(--line); border-radius:12px; font:inherit; background:#fff; color:var(--ink); margin:6px 0; }
+  .top select { width:auto; }
+  .btn:disabled { cursor:default; } #result .btn { margin-top:8px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  input[type=search] { width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; font:inherit; }
+  #matches { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  #matches button { border:2px solid; background:#fff; border-radius:99px; padding:8px 13px; font:inherit; cursor:pointer; }
+  .tally { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tally div { border-left:6px solid; padding:4px 10px; } .tally b { font-size:1.5rem; display:block; }
+  [hidden] { display:none !important; }
+  #map { height:280px; border-radius:14px; margin-top:12px; }
+  ul.rows { list-style:none; padding:0; margin:10px 0; } ul.rows li { display:grid; grid-template-columns:1fr auto; gap:0 10px; padding:10px 0; border-top:1px solid var(--line); }
+  ul.rows span { grid-column:1; color:var(--soft); font-size:.9rem; } ul.rows a { grid-column:2; grid-row:1 / 3; align-self:center; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<main>
+  <div class="top"><h1>BinCheck</h1>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option></select></div>
+  <p class="soft" data-t="tagline"></p>
+
+  <section>
+    <h2 data-t="scanTitle"></h2><p class="soft" data-t="scanHint"></p>
+    <input id="photo" type="file" accept="image/*" capture="environment" disabled>
+    <label class="btn" for="photo" id="scanLabel" data-t="loading"></label>
+    <img id="preview" alt="" hidden>
+    <div id="result" role="status" hidden></div>
+  </section>
+
+  <section>
+    <h2 data-t="searchTitle"></h2><p class="soft" data-t="searchHint"></p>
+    <input id="search" type="search" data-ph="placeholder">
+    <div id="matches"></div>
+  </section>
+
+  <section id="nearby">
+    <h2 data-t="nearTitle"></h2><p class="soft" data-t="nearHint"></p>
+    <button class="btn" id="nearButton" data-t="nearButton"></button>
+    <p class="soft" id="nearStatus" role="status"></p>
+    <div id="map" hidden></div>
+    <ul id="points" class="rows"></ul>
+    <a id="report" target="_blank" rel="noopener" hidden data-t="missing"></a>
+  </section>
+
+  <section id="reports" hidden>
+    <h2 data-t="repTitle"></h2><p class="soft" data-t="repHint"></p>
+    <button class="btn" id="repButton" data-t="repButton"></button>
+    <p class="soft" id="repStatus" role="status"></p>
+    <ul id="reportList" class="rows"></ul>
+  </section>
+
+  <section>
+    <h2 data-t="scrapTitle"></h2><p class="soft" data-t="scrapHint"></p>
+    <select id="material" data-ph="scrapTitle"></select>
+    <label class="soft"><span data-t="weight"></span><input id="kg" type="number" min="0" step="0.5" value="1" inputmode="decimal"></label>
+    <p><b id="value" role="status"></b></p>
+  </section>
+
+  <section><h2 data-t="quizTitle"></h2><div id="quiz"></div></section>
+
+  <section>
+    <h2 data-t="recTitle"></h2>
+    <div class="tally" id="tally"></div>
+    <p class="soft" data-t="recHint"></p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
